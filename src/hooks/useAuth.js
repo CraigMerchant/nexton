@@ -40,7 +40,7 @@ function friendlyError(error) {
   if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || /rate limit/i.test(msg))
     return 'Too many attempts. Wait a minute and try again.'
   if (code === 'email_not_confirmed')
-    return 'This account still needs email confirmation, which is switched off for now. Contact support.'
+    return "This account isn't active yet. Please try again later."
   return msg || 'Something went wrong. Please try again.'
 }
 
@@ -58,7 +58,11 @@ export async function signUp(email, password) {
   if (!data.session) {
     if (data.user && data.user.identities?.length === 0)
       throw new Error('There is already an account with that email. Try signing in instead.')
-    throw new Error('Account created, but it needs email confirmation, which is switched off for now. Please try again later.')
+    // Developer hint: Supabase has "Confirm email" turned ON. Turn it off under
+    // Authentication → Sign In / Providers → Email → Confirm email, then delete
+    // any accounts created while it was on (Authentication → Users).
+    console.warn('[auth] Sign-up returned no session: turn off "Confirm email" in Supabase (Authentication → Sign In / Providers → Email).')
+    throw new Error("We couldn't finish creating your account. Please try again later.")
   }
 }
 
