@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { sendMagicLink, signOut } from '../hooks/useAuth.js'
+import { track } from '../lib/analytics.js'
 
 export default function AuthControls({ user, open, onOpenChange }) {
   if (user) {
@@ -35,6 +36,7 @@ function SignInForm({ onClose }) {
     setStatus('sending')
     try {
       await sendMagicLink(email.trim())
+      track('sign_in_link_sent')
       setStatus('sent')
     } catch (err) {
       setError(err.message || 'Something went wrong.')

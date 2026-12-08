@@ -9,7 +9,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       // VITE_SITE_URL: public URL of the site, e.g. https://whenisitback.com
-      seoPlugin({ siteUrl: env.VITE_SITE_URL, entries: curatedShows }),
+      // VITE_GA_ID: Google Analytics 4 measurement ID (production builds only)
+      seoPlugin({ siteUrl: env.VITE_SITE_URL, entries: curatedShows, gaId: env.VITE_GA_ID }),
     ],
   }
 })

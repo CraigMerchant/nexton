@@ -7,6 +7,7 @@ import { getSchedules, getShowSchedule } from './api/tvmaze.js'
 import { getStore, syncLocalToAccount } from './storage/showStore.js'
 import { authEnabled } from './lib/supabase.js'
 import { useAuth } from './hooks/useAuth.js'
+import { track } from './lib/analytics.js'
 import { episodeDate } from './utils/dates.js'
 
 // If the tab has been in the background longer than this, refresh on return.
@@ -54,6 +55,7 @@ export default function App() {
         if (store.kind === 'remote') {
           const moved = await syncLocalToAccount(store)
           if (moved > 0 && !cancelled) {
+            track('sync_local_shows', { count: moved })
             setNotice({
               kind: 'info',
               text: `Synced ${moved} show${moved === 1 ? '' : 's'} from this device to your account.`,
@@ -93,7 +95,7 @@ export default function App() {
     if (showsRef.current.some((s) => s.id === id)) return
     getShowSchedule(id)
       .then((data) => {
-        handleAdd(data)
+        handleAdd(data, 'show_page')
         setNotice({ kind: 'info', text: `Added ${data.name} to your shows.` })
       })
       .catch(() => setNotice({ kind: 'error', text: "Couldn't add that show. Try searching for it instead." }))
@@ -120,12 +122,13 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [lastRefreshed, refresh])
 
-  async function handleAdd(show) {
+  async function handleAdd(show, source = 'search') {
     if (showsRef.current.some((s) => s.id === show.id)) return
     const entry = { id: show.id, name: show.name, image: show.image, addedAt: Date.now() }
     setShows((prev) => [...prev, entry]) // update the list now, save in the background
     try {
       await store.add(show)
+      track('add_show', { show_id: show.id, show_name: show.name, source, signed_in: Boolean(user) })
     } catch (err) {
       setShows((prev) => prev.filter((s) => s.id !== show.id))
       setNotice({ kind: 'error', text: `Couldn't save ${show.name}: ${err.message}` })
@@ -144,6 +147,7 @@ export default function App() {
     setShows((prev) => prev.filter((s) => s.id !== id))
     try {
       await store.remove(id)
+      track('remove_show', { show_id: id, show_name: before.find((s) => s.id === id)?.name })
     } catch (err) {
       setShows(before)
       setNotice({ kind: 'error', text: `Couldn't remove that show: ${err.message}` })

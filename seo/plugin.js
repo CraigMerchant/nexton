@@ -4,6 +4,7 @@
 //    /next-episode/<slug>/, plus an index at /next-episode/
 //  - links to those pages from the home page's About section
 //  - writes robots.txt and sitemap.xml (sitemap needs VITE_SITE_URL)
+//  - adds the Google Analytics tag to every page (needs VITE_GA_ID)
 // In `vite dev`, the show pages are rendered on request so you can preview them.
 // Set SKIP_SHOW_PAGES=1 to build without the show pages (e.g. offline).
 
@@ -11,7 +12,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fetchCuratedShows, loadShow, slugify } from './fetchShows.js'
-import { esc, renderIndexPage, renderShowPage } from './render.js'
+import { esc, gaSnippet, renderIndexPage, renderShowPage } from './render.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -30,7 +31,7 @@ ${paths.map((u) => `  <url><loc>${esc(base + u)}</loc><lastmod>${today}</lastmod
 `
 }
 
-export default function seoPlugin({ siteUrl, entries }) {
+export default function seoPlugin({ siteUrl, entries, gaId }) {
   const base = siteUrl?.replace(/\/+$/, '') || null
   let isBuild = false
   let outDir = 'dist'
@@ -126,6 +127,8 @@ export default function seoPlugin({ siteUrl, entries }) {
         ${list.map((d) => `<li><a href="/next-episode/${esc(d.slug)}/">${esc(d.name)}</a></li>`).join('\n        ')}
       </ul>`
         : ''
+      // Google Analytics: production builds only, so dev visits aren't counted.
+      if (isBuild && gaSnippet(gaId)) html = html.replace('<head>', `<head>\n    ${gaSnippet(gaId)}`)
       return { html: html.replace('<!-- popular-shows -->', links), tags }
     },
 
@@ -142,7 +145,7 @@ export default function seoPlugin({ siteUrl, entries }) {
       const urls = ['/']
       if (shows.length) {
         const clientScript = await fs.readFile(path.join(here, 'showPageClient.js'), 'utf8')
-        const opts = { siteUrl: base, css, clientScript, others: shows }
+        const opts = { siteUrl: base, css, clientScript, others: shows, gaId }
         for (const data of shows) {
           await write(`next-episode/${data.slug}/index.html`, renderShowPage(data, opts))
           urls.push(`/next-episode/${data.slug}/`)

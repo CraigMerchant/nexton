@@ -45,12 +45,25 @@ Supabase's built-in email service only sends a few emails an hour. That's fine f
 - In `npm run dev`, the show pages are rendered when you request them, so you can preview them at `/next-episode/...`. Data is cached for 10 minutes. The first load of `/next-episode/` takes a while, because it fetches every show.
 - Search engines find the pages through three routes: the "Popular shows" link in the app header, the links in the home page's About section (in the static HTML, so crawlers can read them without JavaScript), and `sitemap.xml`. Each show page also links to all the others.
 
-## Structure
+## Analytics
+
+Google Analytics 4 (`VITE_GA_ID` in `.env.production`) is added to the home page and every show page in production builds only, so dev visits aren't counted. Besides page views, the app sends these events through `src/lib/analytics.js`:
+
+| Event | When | Parameters |
+|---|---|---|
+| `add_show` | A show is added | `show_id`, `show_name`, `source` (`search` or `show_page`), `signed_in` |
+| `remove_show` | A show is removed | `show_id`, `show_name` |
+| `sign_in_link_sent` | A magic link is requested | none |
+| `login` | Someone signs in through a magic link | `method: magic_link` |
+| `sync_local_shows` | Shows saved on the device are moved into an account | `count` |
+
+
 
 ```
 src/
   api/tvmaze.js          TVmaze calls (search, show + next episode, batched fetch)
   lib/supabase.js        Supabase client (null when not configured)
+  lib/analytics.js       track() helper for Google Analytics events
   storage/
     showStore.js         picks local or remote store; syncs local → account on sign-in
     localStore.js        localStorage store

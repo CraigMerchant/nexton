@@ -57,10 +57,18 @@ const shortDate = (ep, show) =>
     ? new Date(ep.airstamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: zoneOf(show) })
     : ep?.airdate || 'TBA'
 
-function layout({ title, description, canonical, ogImage, css, head = '', body }) {
+/** Google Analytics 4 (gtag.js) snippet, or '' when no valid measurement ID is given. */
+export function gaSnippet(gaId) {
+  if (!gaId || !/^G-[A-Z0-9]+$/.test(gaId)) return ''
+  return `<script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gaId}');</script>`
+}
+
+function layout({ title, description, canonical, ogImage, css, head = '', body, gaId }) {
   return `<!doctype html>
 <html lang="en">
 <head>
+${gaSnippet(gaId)}
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>${esc(title)}</title>
@@ -128,7 +136,7 @@ function scheduleText(show) {
   return `New episodes of ${esc(show.name)} usually air on ${esc(list)} at ${esc(show.schedule.time)} ${esc(zoneName(zoneOf(show)))}${channel(show) ? ` on ${esc(channel(show).name)}` : ''}.`
 }
 
-export function renderShowPage(data, { siteUrl, css, clientScript, others }) {
+export function renderShowPage(data, { siteUrl, css, clientScript, others, gaId }) {
   const { show, next, previous, upcoming, seasons, slug } = data
   const canonical = siteUrl ? `${siteUrl}/next-episode/${slug}/` : null
   const image = show.image?.original ?? show.image?.medium ?? null
@@ -248,12 +256,13 @@ export function renderShowPage(data, { siteUrl, css, clientScript, others }) {
     canonical,
     ogImage: image,
     css,
+    gaId,
     head: `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>\n<script type="module">${clientScript}</script>`,
     body,
   })
 }
 
-export function renderIndexPage(shows, { siteUrl, css, clientScript }) {
+export function renderIndexPage(shows, { siteUrl, css, clientScript, gaId }) {
   const time = (d) => (d.next?.airstamp ? Date.parse(d.next.airstamp) : Infinity)
   const sorted = [...shows].sort((a, b) => time(a) - time(b) || a.show.name.localeCompare(b.show.name))
   const canonical = siteUrl ? `${siteUrl}/next-episode/` : null
@@ -289,6 +298,7 @@ export function renderIndexPage(shows, { siteUrl, css, clientScript }) {
     canonical,
     ogImage: siteUrl ? `${siteUrl}/og-image.png` : null,
     css,
+    gaId,
     head: `<script type="module">${clientScript}</script>`,
     body,
   })
