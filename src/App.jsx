@@ -197,8 +197,8 @@ export default function App() {
     <div className="app">
       <header className="header">
         <div className="brand">
-          <p className="logo" aria-label="NextOn">
-            Next<span>On</span>
+          <p className="logo" aria-label="When Is It Back">
+            WhenIsIt<span>Back</span>
           </p>
           <h1 className="tagline">Track your TV shows and see when the next episode airs</h1>
         </div>

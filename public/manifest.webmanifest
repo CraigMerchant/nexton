@@ -1,6 +1,6 @@
 {
-  "name": "NextOn – TV Show Tracker",
-  "short_name": "NextOn",
+  "name": "When Is It Back? – TV Show Tracker",
+  "short_name": "When Is It Back",
   "description": "See when the next episode of your TV shows airs.",
   "start_url": "/",
   "display": "standalone",

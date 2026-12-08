@@ -15,6 +15,21 @@ import { esc, renderIndexPage, renderShowPage } from './render.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
+function buildRobots(base) {
+  const lines = ['User-agent: *', 'Allow: /']
+  if (base) lines.push('', `Sitemap: ${base}/sitemap.xml`)
+  return lines.join('\n') + '\n'
+}
+
+function buildSitemap(base, paths) {
+  const today = new Date().toISOString().slice(0, 10)
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((u) => `  <url><loc>${esc(base + u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+</urlset>
+`
+}
+
 export default function seoPlugin({ siteUrl, entries }) {
   const base = siteUrl?.replace(/\/+$/, '') || null
   let isBuild = false
@@ -25,7 +40,7 @@ export default function seoPlugin({ siteUrl, entries }) {
     .sort((a, b) => a.name.localeCompare(b.name))
 
   return {
-    name: 'nexton-seo',
+    name: 'whenisitback-seo',
     enforce: 'post',
 
     configResolved(config) {
@@ -43,6 +58,23 @@ export default function seoPlugin({ siteUrl, entries }) {
         cache.set(key, { at: Date.now(), value })
         return value
       }
+      // Preview robots.txt and sitemap.xml in dev. The sitemap lists every curated
+      // show here; the build lists only shows that loaded from TVmaze.
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split('?')[0]
+        if (url === '/robots.txt') {
+          res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+          return res.end(buildRobots(base))
+        }
+        if (url === '/sitemap.xml') {
+          const origin = base ?? `http://${req.headers.host}`
+          const paths = ['/', '/next-episode/', ...curated.map((c) => `/next-episode/${c.slug}/`)]
+          res.setHeader('Content-Type', 'application/xml; charset=utf-8')
+          return res.end(buildSitemap(origin, paths))
+        }
+        next()
+      })
+
       server.middlewares.use(async (req, res, next) => {
         const m = req.url?.split('?')[0].match(/^\/next-episode\/(?:([a-z0-9-]+)\/?)?$/)
         if (!m) return next()
@@ -120,21 +152,9 @@ export default function seoPlugin({ siteUrl, entries }) {
         console.log(`[show-pages] Wrote ${shows.length} show pages + index`)
       }
 
-      const robots = ['User-agent: *', 'Allow: /']
-      if (base) robots.push('', `Sitemap: ${base}/sitemap.xml`)
-      await write('robots.txt', robots.join('\n') + '\n')
-
-      if (base) {
-        const today = new Date().toISOString().slice(0, 10)
-        await write(
-          'sitemap.xml',
-          `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls.map((u) => `  <url><loc>${esc(base + u)}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
-</urlset>
-`,
-        )
-      }
+      await write('robots.txt', buildRobots(base))
+      if (base) await write('sitemap.xml', buildSitemap(base, urls))
+      else this.warn('VITE_SITE_URL is not set, so no sitemap.xml was written')
     },
   }
 }

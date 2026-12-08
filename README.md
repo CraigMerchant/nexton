@@ -1,4 +1,6 @@
-# NextOn
+# When Is It Back
+
+Live at [whenisitback.com](https://whenisitback.com).
 
 Track TV shows and see when the next episode airs. Data comes from the free [TVmaze API](https://www.tvmaze.com/api).
 
@@ -10,7 +12,7 @@ npm run dev
 ## How it works
 
 - Search for a show and add it. Only the show's id, name and poster are stored.
-- **Signed out:** the list is kept in `localStorage` (`nexton.shows.v1`), so people can try the app without signing up.
+- **Signed out:** the list is kept in `localStorage` (`nexton.shows.v1`, a key left over from the app's original name; changing it would lose people's saved lists), so people can try the app without signing up.
 - **Signed in** (Supabase magic link): the list is kept in the Supabase table `user_shows`. On sign-in, any shows saved locally are merged into the account (duplicates are ignored) and the local copy is cleared.
 - Each time the app loads, it fetches next-episode data fresh from TVmaze. It also refreshes when you return to a tab that has been open for over 30 minutes, and there's a Refresh button.
 - Shows are grouped into **Coming up**, **Waiting for news** and **Ended**. Air times are shown in your local time zone.
@@ -29,7 +31,7 @@ Supabase's built-in email service only sends a few emails an hour. That's fine f
 ## SEO
 
 - `index.html` has the title, meta description, social preview tags, `WebApplication` structured data, and an About and FAQ section written into the HTML. Search engines can read that section without running JavaScript.
-- Set `VITE_SITE_URL` (for example in `.env.production` or your host's environment) to the live URL. The build then adds a canonical link, `og:url` and an absolute `og:image`, and writes `robots.txt` and `sitemap.xml`.
+- `VITE_SITE_URL` is set to `https://whenisitback.com` in `.env.production`. Production builds use it to add the canonical link, `og:url` and an absolute `og:image`, and to write `robots.txt` and `sitemap.xml`. The sitemap lists the home page, `/next-episode/` and every show page, and `robots.txt` points to it. In `npm run dev` you can preview both at `/sitemap.xml` and `/robots.txt`. Submit `https://whenisitback.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 - The social preview image is `public/og-image.png` (1200×630).
 
 ### Show pages (`/next-episode/<show>/`)

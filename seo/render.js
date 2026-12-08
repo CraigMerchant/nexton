@@ -69,7 +69,7 @@ function layout({ title, description, canonical, ogImage, css, head = '', body }
 <meta name="color-scheme" content="dark" />
 ${canonical ? `<link rel="canonical" href="${esc(canonical)}" />\n<meta property="og:url" content="${esc(canonical)}" />` : ''}
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="NextOn" />
+<meta property="og:site_name" content="When Is It Back" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(description)}" />
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}" />\n<meta name="twitter:image" content="${esc(ogImage)}" />` : ''}
@@ -84,7 +84,7 @@ ${head}
 <body>
 <div class="app sp">
   <header class="sp-header">
-    <a href="/" class="logo sp-logo" aria-label="NextOn home">Next<span>On</span></a>
+    <a href="/" class="logo sp-logo" aria-label="When Is It Back home">WhenIsIt<span>Back</span></a>
     <a href="/" class="pill">Open the tracker</a>
   </header>
 ${body}
@@ -116,7 +116,7 @@ function answerText({ show, next, previous }) {
   const last = previous
     ? ` The most recent episode, ${code(previous)}${previous.name ? ` “${esc(previous.name)}”` : ''}, aired on ${esc(formatAir(previous, show))}.`
     : ''
-  return `There's no date for the next episode of ${name} yet.${last} Add it to NextOn and you'll see the date as soon as it's announced.`
+  return `There's no date for the next episode of ${name} yet.${last} Track it here and you'll see the date as soon as it's announced.`
 }
 
 function scheduleText(show) {
@@ -136,11 +136,11 @@ export function renderShowPage(data, { siteUrl, css, clientScript, others }) {
   const net = channel(show)?.name
 
   const title = next
-    ? `${show.name} Next Episode: ${code(next)} Air Date & Time | NextOn`
-    : `When Is the Next Episode of ${show.name}? | NextOn`
+    ? `${show.name} Next Episode: ${code(next)} Air Date & Time | When Is It Back`
+    : `When Is the Next Episode of ${show.name}? | When Is It Back`
   const description = next
     ? `The next episode of ${show.name} (${code(next)}) airs ${formatAir(next, show)}${net ? ` on ${net}` : ''}. See the countdown and upcoming episodes, and track ${show.name} for free.`
-    : `When is the next episode of ${show.name}? See the latest air dates and track ${show.name} for free with NextOn, so you'll know as soon as a new episode is announced.`
+    : `When is the next episode of ${show.name}? See the latest air dates and track ${show.name} for free with When Is It Back, so you'll know as soon as a new episode is announced.`
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -176,7 +176,7 @@ export function renderShowPage(data, { siteUrl, css, clientScript, others }) {
   const body = `
   <main>
     <nav class="sp-crumbs" aria-label="Breadcrumb">
-      <a href="/">NextOn</a> › <a href="/next-episode/">Next episode dates</a> › <span>${esc(show.name)}</span>
+      <a href="/">When Is It Back</a> › <a href="/next-episode/">Next episode dates</a> › <span>${esc(show.name)}</span>
     </nav>
 
     <div class="sp-hero">
@@ -198,7 +198,7 @@ export function renderShowPage(data, { siteUrl, css, clientScript, others }) {
         <p>${answerText(data)}</p>
         ${scheduleText(show) ? `<p>${scheduleText(show)}</p>` : ''}
 
-        <a class="pill pill-accent sp-cta" href="/?add=${show.id}">Track ${esc(show.name)} in NextOn</a>
+        <a class="pill pill-accent sp-cta" href="/?add=${show.id}">Track ${esc(show.name)}</a>
         <p class="muted small">Free, and you don't need an account. We'll show you every new episode date for the shows you follow.</p>
       </div>
     </div>
@@ -259,9 +259,9 @@ export function renderIndexPage(shows, { siteUrl, css, clientScript }) {
   const canonical = siteUrl ? `${siteUrl}/next-episode/` : null
   const body = `
   <main>
-    <nav class="sp-crumbs" aria-label="Breadcrumb"><a href="/">NextOn</a> › <span>Next episode dates</span></nav>
+    <nav class="sp-crumbs" aria-label="Breadcrumb"><a href="/">When Is It Back</a> › <span>Next episode dates</span></nav>
     <h1>Next episode air dates for popular TV shows</h1>
-    <p>When is the next episode on? Here are the next air dates for some of the most popular TV and streaming shows, soonest first. To follow any show, not just these, <a href="/">open the NextOn tracker</a>.</p>
+    <p>When is the next episode on? Here are the next air dates for some of the most popular TV and streaming shows, soonest first. To follow any show, not just these, <a href="/">open the tracker</a>.</p>
     <ul class="cards sp-index">
       ${sorted
         .map(
@@ -283,7 +283,7 @@ export function renderIndexPage(shows, { siteUrl, css, clientScript }) {
     </ul>
   </main>`
   return layout({
-    title: 'Next Episode Air Dates for Popular TV Shows | NextOn',
+    title: 'Next Episode Air Dates for Popular TV Shows | When Is It Back',
     description:
       'When is the next episode on? The next air dates for the most popular TV and streaming shows, soonest first, with a countdown to each.',
     canonical,

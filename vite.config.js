@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       react(),
-      // VITE_SITE_URL: public URL of the site, e.g. https://nexton.app
+      // VITE_SITE_URL: public URL of the site, e.g. https://whenisitback.com
       seoPlugin({ siteUrl: env.VITE_SITE_URL, entries: curatedShows }),
     ],
   }

@@ -1,7 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
-import './index.css'
+// Styles are linked from index.html's <head> so they load before any content shows.
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

@@ -4,10 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>NextOn – TV Show Tracker: See When the Next Episode Airs</title>
+    <title>When Is It Back? – TV Show Tracker: See When the Next Episode Airs</title>
     <meta
       name="description"
-      content="Free TV show tracker. Add the shows you watch and NextOn tells you when the next episode airs, in your local time, with a countdown for each show. No sign-up needed."
+      content="Free TV show tracker. Add the shows you watch and When Is It Back tells you when the next episode airs, in your local time, with a countdown for each show. No sign-up needed."
     />
     <meta name="theme-color" content="#111114" />
     <meta name="color-scheme" content="dark" />
@@ -16,18 +16,26 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
 
+    <!-- Loaded here (not from JS) so it blocks rendering: no flash of unstyled text.
+         Vite bundles and hashes it in the build. -->
+    <link rel="stylesheet" href="/src/index.css" />
+    <!-- Minimal inline styles so the page is dark from the very first paint. -->
+    <style>
+      html { background: #111114; color: #f2f0ec; color-scheme: dark; }
+    </style>
+
     <!-- Social sharing previews. URL-dependent tags (canonical, og:url, absolute
          og:image) are injected at build time from VITE_SITE_URL; see vite.config.js. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="NextOn" />
-    <meta property="og:title" content="NextOn – See when the next episode of your TV shows airs" />
+    <meta property="og:site_name" content="When Is It Back" />
+    <meta property="og:title" content="When Is It Back? – See when the next episode of your TV shows airs" />
     <meta
       property="og:description"
       content="Track your TV shows and get a countdown to every next episode. Free, no sign-up needed."
     />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="NextOn showing upcoming episodes labelled Tonight, Tomorrow and In 6 days" />
+    <meta property="og:image:alt" content="When Is It Back showing upcoming episodes labelled Tonight, Tomorrow and In 6 days" />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Speed up TVmaze API calls and poster images. -->
@@ -38,7 +46,9 @@
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "NextOn",
+        "name": "When Is It Back",
+        "alternateName": "whenisitback.com",
+        "url": "https://whenisitback.com/",
         "description": "A free TV show tracker that shows when the next episode of each of your shows airs.",
         "applicationCategory": "EntertainmentApplication",
         "operatingSystem": "Any (web browser)",
@@ -54,9 +64,29 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static copy of the app's first screen, shown until React takes over
+           (React replaces it on mount). Keeps the layout from jumping and gives
+           crawlers the page's main heading. Keep in sync with App.jsx's header. -->
+      <div class="app">
+        <header class="header">
+          <div class="brand">
+            <p class="logo" aria-label="When Is It Back">WhenIsIt<span>Back</span></p>
+            <h1 class="tagline">Track your TV shows and see when the next episode airs</h1>
+          </div>
+          <div class="header-actions">
+            <a class="pill" href="/next-episode/">Popular shows</a>
+          </div>
+        </header>
+        <div class="search">
+          <input type="search" class="search-input" placeholder="Add a show… e.g. Severance"
+                 aria-label="Search TV shows" readonly />
+        </div>
+        <p class="muted loading">Loading your shows…</p>
+      </div>
+    </div>
     <noscript>
-      <p class="noscript">NextOn needs JavaScript turned on to look up episode dates.</p>
+      <p class="noscript">When Is It Back needs JavaScript turned on to look up episode dates.</p>
     </noscript>
 
     <!-- Static content: in the HTML itself so search engines and link previews can
@@ -64,8 +94,8 @@
     <section class="about" aria-labelledby="about-title">
       <h2 id="about-title">A simple TV show tracker for upcoming episodes</h2>
       <p>
-        NextOn answers one question: <strong>when is the next episode on?</strong> Add the
-        shows you watch, and NextOn puts them in order of which new episode airs first. Each
+        When Is It Back answers one question: <strong>when is the next episode on?</strong> Add the
+        shows you watch, and it puts them in order of which new episode airs first. Each
         one shows the season and episode number, the air date and time in your own time
         zone, and a countdown like "Tonight" or "In 3 days".
       </p>
@@ -81,14 +111,14 @@
         </div>
         <div>
           <h3>Always up to date</h3>
-          <p>Episode dates are fetched fresh every time you open NextOn, so new announcements show up straight away.</p>
+          <p>Episode dates are fetched fresh every time you open the app, so new announcements show up straight away.</p>
         </div>
       </div>
 
       <h2>Frequently asked questions</h2>
       <dl class="faq">
-        <dt>Is NextOn free?</dt>
-        <dd>Yes. NextOn is free to use, and you don't need an account to start tracking shows.</dd>
+        <dt>Is When Is It Back free?</dt>
+        <dd>Yes. When Is It Back is free to use, and you don't need an account to start tracking shows.</dd>
 
         <dt>Do I need to sign up?</dt>
         <dd>
