@@ -1,0 +1,14 @@
+{
+  "name": "NextOn – TV Show Tracker",
+  "short_name": "NextOn",
+  "description": "See when the next episode of your TV shows airs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#111114",
+  "theme_color": "#111114",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/tv.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

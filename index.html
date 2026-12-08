@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>NextOn – TV Show Tracker: See When the Next Episode Airs</title>
+    <meta
+      name="description"
+      content="Free TV show tracker. Add the shows you watch and NextOn tells you when the next episode airs, in your local time, with a countdown for each show. No sign-up needed."
+    />
+    <meta name="theme-color" content="#111114" />
+    <meta name="color-scheme" content="dark" />
+
+    <link rel="icon" type="image/svg+xml" href="/tv.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <!-- Social sharing previews. URL-dependent tags (canonical, og:url, absolute
+         og:image) are injected at build time from VITE_SITE_URL; see vite.config.js. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NextOn" />
+    <meta property="og:title" content="NextOn – See when the next episode of your TV shows airs" />
+    <meta
+      property="og:description"
+      content="Track your TV shows and get a countdown to every next episode. Free, no sign-up needed."
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NextOn showing upcoming episodes labelled Tonight, Tomorrow and In 6 days" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Speed up TVmaze API calls and poster images. -->
+    <link rel="preconnect" href="https://api.tvmaze.com" crossorigin />
+    <link rel="preconnect" href="https://static.tvmaze.com" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "NextOn",
+        "description": "A free TV show tracker that shows when the next episode of each of your shows airs.",
+        "applicationCategory": "EntertainmentApplication",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+        "featureList": [
+          "Track TV and streaming shows",
+          "Next episode air date and time in your time zone",
+          "Countdown to each new episode",
+          "Sync your list across devices with email sign-in"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <p class="noscript">NextOn needs JavaScript turned on to look up episode dates.</p>
+    </noscript>
+
+    <!-- Static content: in the HTML itself so search engines and link previews can
+         read it without running JavaScript. Also visible to users below the app. -->
+    <section class="about" aria-labelledby="about-title">
+      <h2 id="about-title">A simple TV show tracker for upcoming episodes</h2>
+      <p>
+        NextOn answers one question: <strong>when is the next episode on?</strong> Add the
+        shows you watch, and NextOn puts them in order of which new episode airs first. Each
+        one shows the season and episode number, the air date and time in your own time
+        zone, and a countdown like "Tonight" or "In 3 days".
+      </p>
+
+      <div class="about-grid">
+        <div>
+          <h3>Add your shows</h3>
+          <p>Search thousands of TV and streaming series by name and add them in one click.</p>
+        </div>
+        <div>
+          <h3>See what's on next</h3>
+          <p>Your list is sorted by the next air date, so you can see at a glance what's coming up this week.</p>
+        </div>
+        <div>
+          <h3>Always up to date</h3>
+          <p>Episode dates are fetched fresh every time you open NextOn, so new announcements show up straight away.</p>
+        </div>
+      </div>
+
+      <h2>Frequently asked questions</h2>
+      <dl class="faq">
+        <dt>Is NextOn free?</dt>
+        <dd>Yes. NextOn is free to use, and you don't need an account to start tracking shows.</dd>
+
+        <dt>Do I need to sign up?</dt>
+        <dd>
+          No. Your list is saved in your browser. If you want the same list on your phone and
+          your computer, sign in with your email address. We'll send a link, no password
+          needed, and your shows will sync between devices.
+        </dd>
+
+        <dt>Where do the episode dates come from?</dt>
+        <dd>
+          Schedules come from <a href="https://www.tvmaze.com" rel="noopener">TVmaze</a>, a
+          community-maintained TV database covering broadcast networks and streaming services.
+        </dd>
+
+        <dt>What if a show has no next episode listed?</dt>
+        <dd>
+          It goes under "Waiting for news" until a new episode is announced, along with the date
+          of the last episode. Shows that have finished for good are listed as ended.
+        </dd>
+      </dl>
+
+      <h2>Next episode dates for popular shows</h2>
+      <p>
+        Want to know when a particular show is back?
+        <a href="/next-episode/">See the next episode air dates for popular TV shows</a>, or jump
+        straight to one:
+      </p>
+      <!-- popular-shows -->
+    </section>
+
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

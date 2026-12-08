@@ -1,0 +1,66 @@
+# NextOn
+
+Track TV shows and see when the next episode airs. Data comes from the free [TVmaze API](https://www.tvmaze.com/api).
+
+```bash
+npm install
+npm run dev
+```
+
+## How it works
+
+- Search for a show and add it. Only the show's id, name and poster are stored.
+- **Signed out:** the list is kept in `localStorage` (`nexton.shows.v1`), so people can try the app without signing up.
+- **Signed in** (Supabase magic link): the list is kept in the Supabase table `user_shows`. On sign-in, any shows saved locally are merged into the account (duplicates are ignored) and the local copy is cleared.
+- Each time the app loads, it fetches next-episode data fresh from TVmaze. It also refreshes when you return to a tab that has been open for over 30 minutes, and there's a Refresh button.
+- Shows are grouped into **Coming up**, **Waiting for news** and **Ended**. Air times are shown in your local time zone.
+
+## Supabase setup
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. In **SQL Editor**, run `supabase/schema.sql`. It creates the `user_shows` table and a Row Level Security policy so each user can only see and change their own rows.
+3. Under **Authentication → URL Configuration**, set the Site URL to `http://localhost:5173`, and add any deployed URL to the Redirect URLs.
+4. Copy `.env.example` to `.env.local` and fill in the project URL and the anon/publishable key from **Project Settings → API**. Restart `npm run dev`.
+
+Without `.env.local`, the app runs in local-only mode and the Sign in button is hidden.
+
+Supabase's built-in email service only sends a few emails an hour. That's fine for testing; for real users, set up your own SMTP under **Authentication → Emails**.
+
+## SEO
+
+- `index.html` has the title, meta description, social preview tags, `WebApplication` structured data, and an About and FAQ section written into the HTML. Search engines can read that section without running JavaScript.
+- Set `VITE_SITE_URL` (for example in `.env.production` or your host's environment) to the live URL. The build then adds a canonical link, `og:url` and an absolute `og:image`, and writes `robots.txt` and `sitemap.xml`.
+- The social preview image is `public/og-image.png` (1200×630).
+
+### Show pages (`/next-episode/<show>/`)
+
+`npm run build` creates a static page for each show listed in `seo/shows.js` (about 45 popular series). Each page answers "When is the next episode of X?" and includes the next episode's date and time, upcoming episodes, the latest episode, show details, structured data, links to the other shows, and a "Track this show" button. The button opens the app with `/?add=<id>`, which adds the show automatically. There's also an index page at `/next-episode/` that lists every show by next air date, and the home page links to all of them.
+
+- The data comes from TVmaze at build time, so the build needs internet access. Shows that can't be matched or loaded are skipped with a warning. To build without the show pages, set `SKIP_SHOW_PAGES=1`.
+- When someone views a page, a small script converts times to their own time zone, adds the countdown, and re-checks TVmaze so the next episode is current.
+- Search engines only see what was true at build time, so **rebuild regularly (daily is ideal)**, for example with a scheduled build hook on Netlify or Vercel, or a GitHub Actions cron job.
+- To add or remove a show, edit `seo/shows.js`. Each entry needs the name and premiere year; the year picks the right show when several share a name.
+- In `npm run dev`, the show pages are rendered when you request them, so you can preview them at `/next-episode/...`. Data is cached for 10 minutes. The first load of `/next-episode/` takes a while, because it fetches every show.
+- Search engines find the pages through three routes: the "Popular shows" link in the app header, the links in the home page's About section (in the static HTML, so crawlers can read them without JavaScript), and `sitemap.xml`. Each show page also links to all the others.
+
+## Structure
+
+```
+src/
+  api/tvmaze.js          TVmaze calls (search, show + next episode, batched fetch)
+  lib/supabase.js        Supabase client (null when not configured)
+  storage/
+    showStore.js         picks local or remote store; syncs local → account on sign-in
+    localStore.js        localStorage store
+    remoteStore.js       Supabase store
+  components/            ShowSearch, ShowCard, AuthControls
+  hooks/                 useAuth (session + magic link), useDebouncedValue
+seo/
+  plugin.js              Vite plugin: meta tags, show pages, robots.txt, sitemap
+  shows.js               curated list of shows that get a page
+  fetchShows.js          build-time TVmaze fetching
+  render.js              HTML templates for show pages and index
+  showPageClient.js      small script on the show pages (local times, live refresh)
+supabase/schema.sql      table + RLS policy
+  utils/dates.js         relative labels and local-time formatting
+```
