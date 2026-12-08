@@ -13,7 +13,7 @@ npm run dev
 
 - Search for a show and add it. Only the show's id, name and poster are stored.
 - **Signed out:** the list is kept in `localStorage` (`nexton.shows.v1`, a key left over from the app's original name; changing it would lose people's saved lists), so people can try the app without signing up.
-- **Signed in** (Supabase magic link): the list is kept in the Supabase table `user_shows`. On sign-in, any shows saved locally are merged into the account (duplicates are ignored) and the local copy is cleared.
+- **Signed in** (email and password, through Supabase Auth): the list is kept in the Supabase table `user_shows`. On sign-in, any shows saved locally are merged into the account (duplicates are ignored) and the local copy is cleared.
 - Each time the app loads, it fetches next-episode data fresh from TVmaze. It also refreshes when you return to a tab that has been open for over 30 minutes, and there's a Refresh button.
 - Shows are grouped into **Coming up**, **Waiting for news** and **Ended**. Air times are shown in your local time zone.
 
@@ -26,7 +26,13 @@ npm run dev
 
 Without `.env.local`, the app runs in local-only mode and the Sign in button is hidden.
 
-Supabase's built-in email service only sends a few emails an hour. That's fine for testing; for real users, set up your own SMTP under **Authentication → Emails**.
+### Accounts: email and password
+
+Sign-in uses an email address and password. There's no email provider set up yet, so:
+
+- In Supabase, go to **Authentication → Sign In / Providers → Email** and turn **Confirm email** off. If it's left on, new accounts wait for a confirmation email that never arrives, and they can't sign in.
+- Email addresses aren't verified, and there's no "forgot password" option, since both need an email provider. Once you've added one under **Authentication → Emails**, you can turn confirmation back on and add password resets (`supabase.auth.resetPasswordForEmail`).
+- Passwords need at least 8 characters (Supabase's own minimum is 6).
 
 ## SEO
 
@@ -53,8 +59,8 @@ Google Analytics 4 (`VITE_GA_ID` in `.env.production`) is added to the home page
 |---|---|---|
 | `add_show` | A show is added | `show_id`, `show_name`, `source` (`search` or `show_page`), `signed_in` |
 | `remove_show` | A show is removed | `show_id`, `show_name` |
-| `sign_in_link_sent` | A magic link is requested | none |
-| `login` | Someone signs in through a magic link | `method: magic_link` |
+| `sign_up` | An account is created | `method: password` |
+| `login` | Someone signs in | `method: password` |
 | `sync_local_shows` | Shows saved on the device are moved into an account | `count` |
 
 
@@ -69,7 +75,7 @@ src/
     localStore.js        localStorage store
     remoteStore.js       Supabase store
   components/            ShowSearch, ShowCard, AuthControls
-  hooks/                 useAuth (session + magic link), useDebouncedValue
+  hooks/                 useAuth (session, sign-in/sign-up), useDebouncedValue
 seo/
   plugin.js              Vite plugin: meta tags, show pages, robots.txt, sitemap
   shows.js               curated list of shows that get a page
