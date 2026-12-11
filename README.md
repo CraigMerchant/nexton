@@ -47,7 +47,12 @@ Sign-in uses an email address and password. There's no email provider set up yet
 - The data comes from TVmaze at build time, so the build needs internet access. Shows that can't be matched or loaded are skipped with a warning. To build without the show pages, set `SKIP_SHOW_PAGES=1`.
 - When someone views a page, a small script converts times to their own time zone, adds the countdown, and re-checks TVmaze so the next episode is current.
 - Search engines only see what was true at build time, so **rebuild regularly (daily is ideal)**, for example with a scheduled build hook on Netlify or Vercel, or a GitHub Actions cron job.
-- To add or remove a show, edit `seo/shows.js`. Each entry needs the name and premiere year; the year picks the right show when several share a name.
+- Pages come from two lists:
+  - `seo/shows.js`: hand-picked shows. Each entry needs the name and premiere year; the year picks the right show when several share a name.
+  - `seo/discovered-shows.json`: popular shows found automatically by `npm run discover-shows` (`seo/discover.js`). It looks at TVmaze's US, UK and streaming schedules for the next 14 days and adds up to 25 English-language scripted, animated or reality shows per run, with a TVmaze popularity score of 90 or more. Shows are only ever added, so pages keep their URLs through mid-season breaks. To stop a show getting a page, put its TVmaze id in `blocked`.
+- `.github/workflows/discover-shows.yml` runs the discovery every Monday and commits any new shows. You can also run it by hand from the repo's **Actions** tab.
+- Shows that have ended are skipped at build time, so they don't leave thin pages behind.
+- Page titles spell out the episode ("Abbott Elementary Season 6 Episode 8 Release Date & Time"), because that's how most searches are phrased. Descriptions lead with the air date and network.
 - In `npm run dev`, the show pages are rendered when you request them, so you can preview them at `/next-episode/...`. Data is cached for 10 minutes. The first load of `/next-episode/` takes a while, because it fetches every show.
 - Search engines find the pages through three routes: the "Popular shows" link in the app header, the links in the home page's About section (in the static HTML, so crawlers can read them without JavaScript), and `sitemap.xml`. Each show page also links to all the others.
 

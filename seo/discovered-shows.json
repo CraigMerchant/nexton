@@ -1,0 +1,155 @@
+{
+  "shows": [
+    {
+      "id": 84261,
+      "name": "12 12 12",
+      "slug": "12-12-12",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 63266,
+      "name": "Animal Control",
+      "slug": "animal-control",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 79884,
+      "name": "Art Detectives",
+      "slug": "art-detectives",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 56778,
+      "name": "Bad Monkey",
+      "slug": "bad-monkey",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 2900,
+      "name": "Below Deck",
+      "slug": "below-deck",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 82705,
+      "name": "Boston Blue",
+      "slug": "boston-blue",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 82211,
+      "name": "CIA",
+      "slug": "cia",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 78665,
+      "name": "Dexter: Resurrection",
+      "slug": "dexter-resurrection",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 41632,
+      "name": "Emily in Paris",
+      "slug": "emily-in-paris",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 32158,
+      "name": "FBI",
+      "slug": "fbi",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 60339,
+      "name": "Fire Country",
+      "slug": "fire-country",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 85216,
+      "name": "Frisco King",
+      "slug": "frisco-king",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 702,
+      "name": "Gold Rush",
+      "slug": "gold-rush",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 49022,
+      "name": "Mike Judge's Beavis and Butt-Head",
+      "slug": "mike-judge-s-beavis-and-butt-head",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 66811,
+      "name": "Nocturne",
+      "slug": "nocturne",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 19678,
+      "name": "P-Valley",
+      "slug": "p-valley",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 534,
+      "name": "Pawn Stars",
+      "slug": "pawn-stars",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 48108,
+      "name": "Percy Jackson and the Olympians",
+      "slug": "percy-jackson-and-the-olympians",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 76568,
+      "name": "Sheriff Country",
+      "slug": "sheriff-country",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 1852,
+      "name": "Shetland",
+      "slug": "shetland",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 63498,
+      "name": "St. Denis Medical",
+      "slug": "st-denis-medical",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 22390,
+      "name": "Strike",
+      "slug": "strike",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 114,
+      "name": "Survivor",
+      "slug": "survivor",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 77778,
+      "name": "The Institute",
+      "slug": "the-institute",
+      "added": "2026-12-11"
+    },
+    {
+      "id": 77768,
+      "name": "The Rainmaker",
+      "slug": "the-rainmaker",
+      "added": "2026-12-11"
+    }
+  ],
+  "blocked": []
+}

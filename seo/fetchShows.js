@@ -3,7 +3,7 @@
 const BASE = 'https://api.tvmaze.com'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
-async function getJson(path, attempt = 0) {
+export async function getJson(path, attempt = 0) {
   const res = await fetch(BASE + path)
   if (res.status === 429 && attempt < 5) {
     // TVmaze rate limit (~20 calls / 10s): back off and retry.
@@ -38,7 +38,8 @@ async function resolve({ name, year }) {
 }
 
 export async function loadShow(entry) {
-  const match = await resolve(entry)
+  // Discovered shows carry their TVmaze id; curated ones are matched by name + year.
+  const match = entry.id ? { id: entry.id } : await resolve(entry)
   if (!match) return null
   const show = await getJson(`/shows/${match.id}?embed[]=nextepisode&embed[]=previousepisode`)
   const episodes = await getJson(`/shows/${match.id}/episodes`)
@@ -53,22 +54,41 @@ export async function loadShow(entry) {
   }
 }
 
-/** Load every curated show, a few at a time. Missing/failed shows are skipped with a warning. */
+/**
+ * Load every show (curated + discovered), a few at a time. Shows that can't be
+ * found or loaded are skipped with a warning, as are shows that have ended:
+ * they have no next date to show, so their pages would be thin.
+ * Duplicates (same TVmaze id) are dropped, keeping the first entry, so curated
+ * entries win. Two different shows with the same slug get the premiere year added.
+ */
 export async function fetchCuratedShows(entries, log = console) {
-  const out = []
+  const results = new Array(entries.length)
   let i = 0
   async function worker() {
     while (i < entries.length) {
-      const entry = entries[i++]
+      const index = i++
+      const entry = entries[index]
       try {
         const data = await loadShow(entry)
-        if (data) out.push(data)
-        else log.warn(`[show-pages] No TVmaze match for "${entry.name}" (${entry.year})`)
+        if (!data) log.warn(`[show-pages] No TVmaze match for "${entry.name}" (${entry.year ?? entry.id})`)
+        else if (data.show.status === 'Ended') log.warn(`[show-pages] Skipping "${data.show.name}": it has ended`)
+        else results[index] = data
       } catch (err) {
         log.warn(`[show-pages] Failed to load "${entry.name}": ${err.message}`)
       }
     }
   }
   await Promise.all([worker(), worker(), worker()])
+
+  const out = []
+  const ids = new Set()
+  const slugs = new Set()
+  for (const data of results) {
+    if (!data || ids.has(data.show.id)) continue
+    if (slugs.has(data.slug)) data.slug = `${data.slug}-${data.show.premiered?.slice(0, 4) ?? data.show.id}`
+    ids.add(data.show.id)
+    slugs.add(data.slug)
+    out.push(data)
+  }
   return out.sort((a, b) => a.show.name.localeCompare(b.show.name))
 }

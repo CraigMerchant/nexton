@@ -52,6 +52,20 @@ function formatAir(ep, show) {
   return `${date} at ${time}`
 }
 
+/** "Thursday, December 17 at 9:00 PM EST" (year only if not this year), for snippets. */
+function shortAir(ep, show) {
+  if (!ep?.airstamp) return ep?.airdate || 'soon'
+  const timeZone = zoneOf(show)
+  const d = new Date(ep.airstamp)
+  const otherYear = d.getFullYear() !== new Date().getFullYear()
+  const date = d.toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', year: otherYear ? 'numeric' : undefined, timeZone,
+  })
+  if (!ep.airtime) return `on ${date}`
+  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone, timeZoneName: 'short' })
+  return `${date} at ${time}`
+}
+
 const shortDate = (ep, show) =>
   ep?.airstamp
     ? new Date(ep.airstamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: zoneOf(show) })
@@ -143,12 +157,23 @@ export function renderShowPage(data, { siteUrl, css, clientScript, others, gaId 
   const summary = stripTags(show.summary)
   const net = channel(show)?.name
 
+  // Titles and descriptions mirror how people search: most queries spell out the
+  // episode ("abbott elementary season 6 episode 8 release date"), so we do too,
+  // and the description leads with the actual date so the answer is in the snippet.
+  const epWords = (ep) => `Season ${ep.season} Episode ${ep.number ?? '?'}`
   const title = next
-    ? `${show.name} Next Episode: ${code(next)} Air Date & Time | When Is It Back`
-    : `When Is the Next Episode of ${show.name}? | When Is It Back`
+    ? `${show.name} ${epWords(next)} Release Date & Time | When Is It Back`
+    : show.status === 'Ended'
+      ? `Is ${show.name} Coming Back? Series Status | When Is It Back`
+      : `When Is ${show.name} Back? Next Episode Release Date | When Is It Back`
+  const lastLine = previous
+    ? ` The latest episode, ${epWords(previous)}, aired ${shortAir(previous, show)}.`
+    : ''
   const description = next
-    ? `The next episode of ${show.name} (${code(next)}) airs ${formatAir(next, show)}${net ? ` on ${net}` : ''}. See the countdown and upcoming episodes, and track ${show.name} for free.`
-    : `When is the next episode of ${show.name}? See the latest air dates and track ${show.name} for free with When Is It Back, so you'll know as soon as a new episode is announced.`
+    ? `${show.name} ${epWords(next)}${next.name ? ` ("${next.name}")` : ''} ${next.airtime ? 'airs' : 'is out'} ${shortAir(next, show)}${net ? ` on ${net}` : ''}. See the countdown, upcoming episodes and air times in your time zone.`
+    : show.status === 'Ended'
+      ? `${show.name} has ended, so no new episodes are coming.${lastLine}`
+      : `When is ${show.name} back? There's no date for the next episode yet.${lastLine} Track ${show.name} for free and see the date as soon as it's announced.`
 
   const jsonLd = {
     '@context': 'https://schema.org',
